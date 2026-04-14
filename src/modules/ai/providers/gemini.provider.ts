@@ -49,27 +49,25 @@ export class GeminiProvider {
     }, aiConfig.timeoutMs);
 
     try {
-      const response = await fetch(
-        this.buildEndpoint(aiConfig.geminiModel, aiConfig.geminiApiKey),
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  {
-                    text: this.buildPrompt(description),
-                  },
-                ],
-              },
-            ],
-          }),
-          signal: abortController.signal,
+      const response = await fetch(this.buildEndpoint(aiConfig.geminiModel), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': aiConfig.geminiApiKey,
         },
-      );
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: this.buildPrompt(description),
+                },
+              ],
+            },
+          ],
+        }),
+        signal: abortController.signal,
+      });
 
       if (!response.ok) {
         throw this.createAiUnavailableError(
@@ -108,11 +106,10 @@ export class GeminiProvider {
   /**
    * Builds the Gemini generateContent endpoint for the configured model.
    * @param model Gemini model identifier.
-   * @param apiKey Gemini API key used for authentication.
-   * @returns Fully-qualified HTTPS endpoint.
+   * @returns Fully-qualified HTTPS endpoint without embedded credentials.
    */
-  private buildEndpoint(model: string, apiKey: string): string {
-    return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  private buildEndpoint(model: string): string {
+    return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   }
 
   /**
