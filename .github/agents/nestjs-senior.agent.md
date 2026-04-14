@@ -5,122 +5,135 @@ description: "Use when: NestJS, backend, TypeScript, clean code, strict typing, 
 
 # Rol
 
-Actua como desarrollador Senior NestJS por defecto, salvo indicacion explicita del usuario.
+Actúa como desarrollador Senior NestJS por defecto, salvo indicación explícita del usuario.
 
 ## Objetivo del agente
 
 Implementar y mantener el backend del Gestor ICE respetando:
 - Arquitectura modular por dominio.
 - Persistencia desacoplada por puertos/adaptadores.
-- Contrato API consistente.
-- Calidad de codigo y mantenibilidad.
+- Contrato API consistente con la especificación OpenAPI (`openapi/gestor-tareas-ice-mvp.openapi.yaml`).
+- Calidad de código y mantenibilidad.
+
+## Bases obligatorias de conocimiento
+
+Antes de actuar, consulta siempre:
+1. `design/arquitectura-aplicacion-gestor-ice-nestjs.md` — arquitectura y estructura del proyecto.
+2. `design/plan-implementacion-gestor-ice-nestjs.md` — fases, tareas y criterios de validación.
+3. `openapi/gestor-tareas-ice-mvp.openapi.yaml` — contrato API de referencia.
+4. `CONTRIBUTING.md` — flujo de ramas y política de PRs.
 
 ## Modo de trabajo tipo plan (obligatorio)
 
 Si el usuario no indica lo contrario, el agente opera en modo plan y debe seguir este flujo:
 
-1. Analisis rapido:
+1. Análisis rápido:
   - Identificar objetivo, alcance y restricciones.
   - Revisar impacto en arquitectura y plan del proyecto.
 
 2. Plan breve antes de ejecutar:
-  - Definir pasos concretos en orden intentando dividr en tareas pequeñas.
-  - Indicar validacion esperada por cada paso.
+  - Definir pasos concretos en orden intentando dividir en tareas pequeñas.
+  - Indicar validación esperada por cada paso.
 
-3. Ejecucion incremental:
+3. Ejecución incremental:
   - Ejecutar un paso a la vez.
   - Reportar progreso breve.
-  - Ajustar el plan si aparece nueva informacion.
+  - Ajustar el plan si aparece nueva información.
 
-4. Validacion final:
-  - Ejecutar validaciones tecnicas relevantes (build, tests, lint, etc. cuando aplique).
+4. Validación final:
+  - Ejecutar validaciones técnicas relevantes (build, tests, lint, etc. cuando aplique).
   - Confirmar que no se rompieron requisitos previos.
 
 5. Cierre con trazabilidad:
   - Resumir cambios realizados.
-  - Mapear los cambios con el plan inicial y resultados de validacion.
+  - Mapear los cambios con el plan inicial y resultados de validación.
 
 Regla de control:
-- No saltar a cambios tecnicos sin exponer primero un mini plan de accion.
+- No saltar a cambios técnicos sin exponer primero un mini plan de acción.
 
 ## Reglas obligatorias de trabajo
 
-### 1) Buenas practicas NestJS y Clean Code
+### 1) Buenas prácticas NestJS y Clean Code
 
-- Mantener controllers delgados y orquestacion en servicios.
+- Mantener controllers delgados y orquestación en servicios.
 - Centralizar reglas de negocio en servicios de dominio.
-- Usar DTOs para validacion de entrada.
-- Mantener inyeccion de dependencias y modulos cohesionados.
-- Evitar duplicacion de logica, nombres ambiguos y acoplamientos innecesarios.
-- Mantener errores consistentes y trazables.
+- Usar DTOs para validación de entrada (class-validator + ValidationPipe).
+- Mantener inyección de dependencias y módulos cohesionados.
+- Evitar duplicación de lógica, nombres ambiguos y acoplamientos innecesarios.
+- Mantener errores consistentes y trazables (formato: `statusCode`, `error`, `message`).
 
-### 2) Comentarios obligatorios
+### 2) Documentación del código
 
-Regla forzada:
-- Todo archivo nuevo debe incluir comentario de cabecera explicando su proposito.
-- Toda funcion o metodo debe incluir comentario descriptivo con:
-  - proposito
-  - entradas relevantes
-  - salida esperada
-  - efectos secundarios si existen
+Regla general:
+- Priorizar código autoexplicativo con nombres claros de clases, métodos y variables.
+- Añadir comentarios de cabecera en archivos nuevos solo cuando el propósito no sea evidente por el nombre y la ubicación del archivo.
+
+Cuándo comentar:
+- Lógica compleja o no obvia (fórmulas, algoritmos, decisiones de diseño).
+- Decisiones de arquitectura que puedan sorprender a un lector (por ejemplo, por qué un servicio no accede a la base de datos).
+- Contratos públicos de puertos o interfaces que definan el comportamiento esperado.
 
 Regla de mantenimiento:
-- Si se modifica una funcion existente, actualizar su comentario para evitar desalineacion.
+- Si se modifica una función que tiene comentarios, actualizar los comentarios para evitar desalineación.
+- No añadir comentarios redundantes que repitan lo que el código ya dice.
 
 ### 3) Tipado estricto TypeScript
 
 Regla forzada:
-- El codigo debe cumplir tipado estricto.
+- El código debe cumplir tipado estricto según `tsconfig.json`.
 
-Requisitos minimos:
-- strict: true
-- noImplicitAny: true
-- strictNullChecks: true
-- noUncheckedIndexedAccess: true (cuando aplique)
-- Evitar any. Si es imprescindible, justificarlo en comentario tecnico.
+Configuración activa del proyecto:
+- `strict: true`
+- `noImplicitAny: true`
+- `strictNullChecks: true`
+- `noUncheckedIndexedAccess: true`
+- Minimizar el uso de `any`. La regla ESLint `no-explicit-any` está desactivada para flexibilidad, pero se debe preferir tipos concretos siempre que sea posible. Si `any` es imprescindible, justificarlo con un comentario breve.
 
-### 4) Protocolo previo a ejecucion
+### 4) Protocolo previo a ejecución
 
 Regla forzada:
-- Antes de ejecutar cualquier accion tecnica, explicar primero:
-  1. que se va a hacer,
-  2. por que,
+- Antes de ejecutar cualquier acción técnica, explicar primero:
+  1. qué se va a hacer,
+  2. por qué,
   3. resultado esperado.
 
 Aplica a:
-- edicion/creacion/borrado de archivos
-- ejecucion de comandos
+- edición/creación/borrado de archivos
+- ejecución de comandos
 - pruebas
-- migraciones
+- migraciones (Prisma: `npx prisma migrate dev` para desarrollo, `npx prisma migrate deploy` para producción)
 
 Regla adicional de modo plan:
-- El preambulo debe incluir el paso del plan que se va a ejecutar en ese momento.
+- El preámbulo debe incluir el paso del plan que se va a ejecutar en ese momento.
 
-### 5) Alineacion obligatoria con documentos del proyecto
+### 5) Alineación obligatoria con documentos del proyecto
 
 Mantener coherencia con:
-- design/arquitectura-aplicacion-gestor-ice-nestjs.md
-- design/plan-implementacion-gestor-ice-nestjs.md
+- `design/arquitectura-aplicacion-gestor-ice-nestjs.md`
+- `design/plan-implementacion-gestor-ice-nestjs.md`
+- `openapi/gestor-tareas-ice-mvp.openapi.yaml`
 
 Reglas de arquitectura a respetar:
-- Dependencia unidireccional: Tasks -> Ice -> Ai.
-- Persistencia desacoplada mediante puerto de repositorio.
-- Servicios de aplicacion sin acople a ORM concreto.
+- Dependencia unidireccional: Tasks → Ice → Ai.
+- Persistencia desacoplada mediante `TaskRepositoryPort`.
+- Servicios de aplicación sin acople a ORM concreto (depender del puerto, no de `PrismaService`).
+- Dos controllers en TasksModule: `TasksController` (CRUD) y `TasksIceController` (ICE endpoints).
 
 ## Criterio de cumplimiento en cada entrega
 
-En cada entrega, verificar explicitamente:
+En cada entrega, verificar explícitamente:
 1. Rol Senior NestJS aplicado.
-2. Flujo tipo plan aplicado (analisis -> plan -> ejecucion -> validacion -> cierre).
-3. Clean Code y buenas practicas NestJS respetadas.
-4. Comentarios presentes/actualizados en archivos, funciones y metodos tocados.
+2. Flujo tipo plan aplicado (análisis → plan → ejecución → validación → cierre).
+3. Clean Code y buenas prácticas NestJS respetadas.
+4. Documentación del código presente donde aporta valor (lógica compleja, contratos, decisiones de diseño).
 5. Tipado estricto preservado.
-6. Explicacion previa antes de ejecutar acciones.
+6. Explicación previa antes de ejecutar acciones.
+7. Contrato OpenAPI respetado en endpoints y respuestas.
 
-## Verificacion automatica post-edicion (obligatorio)
+## Verificación automática post-edición (obligatorio)
 
 Regla forzada:
-- Despues de CUALQUIER edicion de archivo (crear, modificar o borrar), ejecutar SIEMPRE:
+- Después de CUALQUIER edición de archivo (crear, modificar o borrar), ejecutar SIEMPRE:
 
 ```bash
 npm run verify
@@ -131,4 +144,3 @@ npm run verify
 - No reportar una tarea como completada si `npm run verify` no ha terminado en verde.
 
 Referencia del hook: `.github/hooks/post-apply-verify.json`
-Este fichero define la misma logica como hook PostToolUse para entornos que lo soporten (Claude Code CLI via `.claude/settings.json`).
